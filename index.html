@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAD Lay Attendance System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>OAD Lay Attendance System</h1>
+        <p style="font-style: italic; font-weight: 400; margin-top: 0.5rem; color: #a3b8d1;">A High-Tech Attendance System Inspired by Mother Mary</p>
+    </header>
+    <main>
+        <section id="login-section">
+            <h2>Login</h2>
+            <form id="login-form" autocomplete="off">
+                <label for="username">Username:</label>
+                <input type="text" id="username" required placeholder="Enter your username" autofocus>
+                <label for="password">Password:</label>
+                <input type="password" id="password" required placeholder="Enter your password">
+                <button type="submit">Login</button>
+            </form>
+            <p id="login-message" aria-live="polite" style="color: #d9534f; font-weight: 600;"></p>
+            <p><a href="#" id="forgot-password-link" style="color: #2c5aa0; font-weight: 600;">Forgot Password?</a></p>
+            <p>Don't have an account? <a href="signup.html" style="color: #2c5aa0; font-weight: 600;">Sign Up</a></p>
+        </section>
+        <section id="dashboard" style="display: none;">
+            <h2>Welcome, <span id="user-name"></span></h2>
+            <button id="check-in-btn" aria-label="Check In to attendance">Check In</button>
+            <p id="check-in-message" aria-live="polite" style="color: #1e3a5f; font-weight: 600;"></p>
+            <button id="view-records-btn" aria-label="View your attendance records">View Attendance Records</button>
+            <button id="logout-btn" aria-label="Logout from the system">Logout</button>
+            <div id="records-list" aria-live="polite" aria-atomic="true"></div>
+        </section>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>

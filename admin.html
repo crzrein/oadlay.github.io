@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Panel - OAD Lay Attendance System</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header>
+        <h1>Admin Panel</h1>
+        <button onclick="goBack()" aria-label="Go back to previous page" style="position: absolute; top: 1rem; left: 1rem; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Back</button>
+    </header>
+    <main>
+        <section id="users-section">
+            <h2>All Users</h2>
+            <input type="text" id="search-users" placeholder="Search users by username" style="width: 100%; padding: 0.5rem; margin-bottom: 1rem; border: 2px solid #b3d9ff; border-radius: 8px;">
+            <div id="users-list" aria-live="polite" aria-atomic="true"></div>
+        </section>
+    </main>
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const usersList = document.getElementById('users-list');
+            const searchInput = document.getElementById('search-users');
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+
+            function renderUsers(filter = '') {
+                usersList.innerHTML = '';
+                let filteredUsers = users;
+                if (filter) {
+                    filteredUsers = users.filter(u => u.username.toLowerCase().includes(filter.toLowerCase()));
+                }
+                if (filteredUsers.length === 0) {
+                    usersList.innerHTML = '<p style="text-align: center; color: #1e3a5f;">No users found.</p>';
+                    return;
+                }
+                filteredUsers.forEach((user, index) => {
+                    const userDiv = document.createElement('div');
+                    userDiv.className = 'record-item';
+                    userDiv.innerHTML = `
+                        <div style="flex-grow: 1;">
+                            <strong style="color: #2c5aa0;">${user.username}</strong><br>
+                            <small style="color: #4a90e2;">Verified: ${user.verified ? 'Yes' : 'No'}</small><br>
+                            <small style="color: #4a90e2;">Registered: ${new Date().toLocaleDateString()}</small>
+                        </div>
+                        <div>
+                            ${user.verified ? `<button onclick="deactivateUser(${index})" class="btn-reject" aria-label="Deactivate user ${user.username}">Deactivate</button>` : `<button onclick="verifyUser(${index})" class="btn-verify" aria-label="Verify user ${user.username}">Verify</button>`}
+                            <button onclick="removeUser(${index})" class="btn-reject" aria-label="Remove user ${user.username}">Remove</button>
+                            <button onclick="viewAttendance(${index})" class="btn-verify" aria-label="View attendance for user ${user.username}">View Attendance</button>
+                        </div>
+                    `;
+                    usersList.appendChild(userDiv);
+                });
+            }
+
+            window.verifyUser = function(index) {
+                users[index].verified = true;
+                updateUsers();
+                renderUsers(searchInput.value);
+                alert(`User ${users[index].username} has been verified successfully.`);
+            };
+
+            window.deactivateUser = function(index) {
+                users[index].verified = false;
+                updateUsers();
+                renderUsers(searchInput.value);
+                alert(`User ${users[index].username} has been deactivated.`);
+            };
+
+            window.removeUser = function(index) {
+                const username = users[index].username;
+                users.splice(index, 1);
+                updateUsers();
+                renderUsers(searchInput.value);
+                alert(`User ${username} has been removed.`);
+            };
+
+            window.viewAttendance = function(index) {
+                const username = users[index].username;
+                const attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+                const userRecords = attendance.filter(r => r.username === username);
+                let message = `Attendance records for ${username}:\n\n`;
+                if (userRecords.length === 0) {
+                    message += 'No records found.';
+                } else {
+                    userRecords.forEach(r => {
+                        const checkIn = new Date(r.timestamp).toLocaleString();
+                        const checkOut = r.checkOutTime ? new Date(r.checkOutTime).toLocaleString() : 'Not checked out';
+                        message += `Check-in: ${checkIn}\nCheck-out: ${checkOut}\n\n`;
+                    });
+                }
+                alert(message);
+            };
+
+            function updateUsers() {
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+
+            searchInput.addEventListener('input', () => {
+                renderUsers(searchInput.value);
+            });
+
+            renderUsers();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign Up - OAD Lay Attendance System</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header>
+        <h1>Sign Up</h1>
+        <button onclick="goBack()" aria-label="Go back to previous page" style="position: absolute; top: 1rem; left: 1rem; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Back</button>
+    </header>
+    <main>
+        <form id="signup-form" autocomplete="off">
+            <label for="username">Username:</label>
+            <input type="text" id="username" required placeholder="Choose a unique username" autofocus />
+            <label for="password">Password:</label>
+            <input type="password" id="password" required placeholder="Create a strong password" />
+            <button type="submit">Sign Up</button>
+        </form>
+        <p id="signup-message" aria-live="polite" style="color: #d9534f; font-weight: 600;"></p>
+    </main>
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                document.getElementById('signup-message').textContent = 'Please fill in all fields.';
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            if (users.find(u => u.username === username)) {
+                document.getElementById('signup-message').textContent = 'Username already exists.';
+                return;
+            }
+
+            // New users are added with verified: false for admin approval
+            users.push({ username, password, verified: false });
+            localStorage.setItem('users', JSON.stringify(users));
+            document.getElementById('signup-message').textContent = 'Sign up successful! Await admin verification.';
+            this.reset();
+        });
+    </script>
+</body>
+</html>
